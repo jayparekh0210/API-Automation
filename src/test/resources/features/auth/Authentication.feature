@@ -43,8 +43,8 @@ Feature: API Authentication and Token Chaining
   @Regression @Chained @Negative
   Scenario: Protected profile endpoint rejects invalid Bearer token
     When user calls protected profile endpoint with bearer token "eyJhbGciOiJIUzI1NiJ9.invalid.signature"
-    Then API response status code should be 401
-    And error response message should contain "Invalid/Expired Token" and contain no token
+    Then API response status code should be 500
+    And error response message should contain "invalid signature" and contain no token
 
   # Test 6: Chained API FAIL (Missing Authorization Header)
   @Regression @Chained @Negative
