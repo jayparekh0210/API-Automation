@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="RestAssuredApiAutomation Suite" data-provider-thread-count="2" verbose="1">
+    <test name="REST Assured Cucumber API Tests">
+        <classes>
+            <class name="com.automation.runner.TestRunner"/>
+        </classes>
+    </test>
+</suite>

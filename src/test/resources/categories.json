@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Authentication / Token Failures (401/403)",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*401.*|.*403.*|.*Token.*|.*Unauthorized.*"
+  },
+  {
+    "name": "JSON Schema / Contract Mismatch",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*Response should match JSON Schema.*|.*JsonSchemaValidationException.*"
+  },
+  {
+    "name": "Response Time SLA Breached",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*response time.*exceeded.*|.*lessThan.*"
+  },
+  {
+    "name": "Server / Gateway Errors (5xx)",
+    "matchedStatuses": ["broken", "failed"],
+    "messageRegex": ".*status code <5[0-9]{2}>.*"
+  },
+  {
+    "name": "Skipped",
+    "matchedStatuses": ["skipped"]
+  }
+]

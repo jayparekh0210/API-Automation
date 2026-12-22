@@ -1,0 +1,51 @@
+name: REST Assured API Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target API environment
+        default: 'acceptance'
+      tags:
+        description: Cucumber tag filter
+        default: '@Auth or @Chained'
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Run REST Assured Cucumber tests
+        run: |
+          mvn -B test \
+            -Denvironment=${{ github.event.inputs.environment || 'acceptance' }} \
+            -Dcucumber.filter.tags="${{ github.event.inputs.tags || '@Auth or @Chained' }}"
+
+      - name: Generate Allure HTML Report
+        if: always()
+        run: mvn -B allure:report
+
+      - name: Upload Allure & Extent Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports
+          retention-days: 14
+          path: |
+            test-output/
+            target/allure-results/

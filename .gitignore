@@ -1,0 +1,14 @@
+target/
+*.class
+*.log
+
+test-output/
+allure-results/
+allure-report/
+
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+src/test/resources/config/config.local.properties
