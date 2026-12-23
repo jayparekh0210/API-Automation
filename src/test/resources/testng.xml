@@ -4,6 +4,7 @@
     <test name="REST Assured Cucumber API Tests">
         <classes>
             <class name="com.automation.runner.TestRunner"/>
+            <class name="com.automation.filters.SensitiveDataMaskerTest"/>
         </classes>
     </test>
 </suite>

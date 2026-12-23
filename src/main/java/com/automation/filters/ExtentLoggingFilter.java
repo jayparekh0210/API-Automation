@@ -10,13 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.regex.Pattern;
 
 @Slf4j
 public class ExtentLoggingFilter implements Filter {
-
-    private static final Pattern PASSWORD_JSON_PATTERN =
-            Pattern.compile("(\"password\"\s*:\s*\")([^\"]*)(\")", Pattern.CASE_INSENSITIVE);
 
     private final boolean maskSensitiveData;
     private final Consumer<String> extentLogger;
@@ -44,7 +40,7 @@ public class ExtentLoggingFilter implements Filter {
         }
 
         if (req.getBody() != null) {
-            sb.append(maskBody(Objects.toString(req.getBody(), ""))).append("\n");
+            sb.append(maskSensitiveJson(Objects.toString(req.getBody(), ""))).append("\n");
         }
 
         sb.append("RESPONSE: ").append(response.getStatusCode())
@@ -52,7 +48,7 @@ public class ExtentLoggingFilter implements Filter {
 
         String body = response.getBody() != null ? response.getBody().asPrettyString() : "";
         if (!body.isBlank()) {
-            sb.append("Response Body:\n").append(maskResponseTokens(body));
+            sb.append("Response Body:\n").append(maskSensitiveJson(body));
         }
 
         String formatted = sb.toString();
@@ -70,27 +66,15 @@ public class ExtentLoggingFilter implements Filter {
             return value;
         }
         if ("authorization".equalsIgnoreCase(name)) {
-            if (value.length() > 16) {
-                return "Bearer ****..." + value.substring(value.length() - 4);
-            }
-            return "Bearer ****";
+            return "****";
         }
         return value;
     }
 
-    private String maskBody(String body) {
+    private String maskSensitiveJson(String body) {
         if (!maskSensitiveData || body == null) {
             return body;
         }
-        return PASSWORD_JSON_PATTERN.matcher(body).replaceAll("$1****$3");
-    }
-
-    private String maskResponseTokens(String body) {
-        if (!maskSensitiveData || body == null) {
-            return body;
-        }
-        return body
-                .replaceAll("(\"accessToken\"\s*:\s*\")([^\"]{6})[^\"]*([^\"]{4})(\")", "$1$2****$3$4")
-                .replaceAll("(\"refreshToken\"\s*:\s*\")([^\"]{6})[^\"]*([^\"]{4})(\")", "$1$2****$3$4");
+        return SensitiveDataMasker.maskJson(body);
     }
 }
